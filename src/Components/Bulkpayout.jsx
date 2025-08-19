@@ -77,8 +77,8 @@ const Bulkpayout = () => {
 
   ];
   return (
-    <div className=" w-[100%] rounded-2xl sm:h-[500px] h-[600px] 2xl:h-[790px] flex flex-col">
-      <main className="w-full h-[600px]  sm:h-[475px] xl:h-[480px] flex 2xl:h-[780px] flex-col overflow-y-scroll">
+    <div className=" w-[100%] rounded-2xl h-[84vh] flex flex-col">
+      <main className="w-full flex h-full flex-col overflow-y-scroll">
         <section className="w-full flex flex-col sm:flex-row  gap-[20px] 2xl:h-[780px]  sm:min-h-[600px] sm:h-[600px] px-[2px] sm:px-[20px]">
           <div className="flex w-full  sm:w-[32%] h-full bg-white  p-5">
             <form className="flex flex-col border gap-6 w-full rounded-[10px] border-gray-200 shadow-md ">

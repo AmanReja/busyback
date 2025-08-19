@@ -29,11 +29,13 @@ import Transactionreport from "./Components/Transactionreport";
 import Settings from "./Components/Settings";
 import Accounts from "./Components/Accounts";
 import Developertools from "./Components/Developertools";
+import Protectedroute from "./Components/Protectedroute";
 
 const router = createBrowserRouter(
   createRoutesFromElements(
     <Route element={<App />}>
       <Route path="/" element={<Signin />} />
+      <Route element={<Protectedroute/>}>
       <Route path="/dashboard" element={<Dashbord />}>
         <Route index path="summery" element={<Summery />} />
         <Route path="addmoney" element={<Addmoney />} />
@@ -58,6 +60,9 @@ const router = createBrowserRouter(
         <Route path="keys" element={<Keys />} />
         <Route path="document" element={<Document />} />
       </Route>
+
+      </Route>
+     
     </Route>
   )
 );

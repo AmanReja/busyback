@@ -72,7 +72,7 @@ const Chart = () => {
       <ReactApexChart
         options={options}
         series={series}
-        type="area"
+        type="line"
         height={320}
       />
     </div>

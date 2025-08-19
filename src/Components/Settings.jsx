@@ -25,8 +25,8 @@ const Settings = () => {
 
  
   return (
-    <div className=" w-[100%]  rounded-2xl sm:h-[500px] xl:h-[640px] 2xl:h-[790px]  lg:h-[650px] h-[600px] flex flex-col">
-      <main className="w-full h-[600px]  lg:h-[575px] xl:h-[550px] 2xl:h-[780px]  sm:h-[475px] flex flex-col overflow-y-scroll overflow-x-hidden">
+    <div className=" w-[100%]  rounded-2xl h-[85vh]  flex flex-col">
+      <main className="w-full  h-full flex flex-col overflow-y-scroll overflow-x-hidden">
         <section className="w-full flex flex-col sm:flex-col  gap-[20px] mt-[20px] sm:min-h-[600px] 2xl:h-[780px]  sm:h-[600px] px-[2px] sm:px-[20px]">
             <div className="flex h-[80px]  gap-[10px]">
                 <div className="flex">

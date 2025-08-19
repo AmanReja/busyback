@@ -1,94 +1,70 @@
 import React, { useEffect,useState } from "react";
 import Chart from "./Chart";
 import Hdfc from "../assets/images/HDFC.png";
+import jsPDF from "jspdf";
+// import "jspdf-autotable";
+
 
 const Ledger = () => {
 
     const [searchdate,setSearchdate]=useState("")     
+    const [searchtransaction,setStransaction]=useState("")     
+    const [tstatus,setTstatus]=useState("")     
+    const [transaction,setTransaction]=useState([])  
+    
+    console.log(searchtransaction,55);
+    console.log(transaction,55);
 
     const date =  new Date()
+    const token = localStorage.getItem("User");
   const getalldata = async () => {
-    const res = await fetch(`https://api.busybox.in/payment/payment`);
+   
+    const res = await fetch(`http://192.168.1.39:3000/v1/user/wallet-ledger?search=${searchtransaction}&status=${tstatus}`,{method:"GET",headers: {
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${token}` // Pass token here
+    }});
     const data = await res.json();
-    console.log(12, data);
+    // console.log(15, data.transactions);
+    setTransaction(data.transactions)
   };
 
   useEffect(() => {
     getalldata();
-  }, []);
+  }, [searchtransaction,tstatus]);
 
-  const transactions = [
-    {
-      status: "Success",
-      date: "2025-07-29 17:15:51",
-      utr: "UTR12345678",
-      account: "Aman Reja - HDFC ****1234",
-      amount: 5000,
-    },
-    {
-      status: "Failed",
-      date: "2025-07-23",
-      utr: "UTR87654321",
-      account: "Nisha Patel - SBI ****4321",
-      amount: 2300,
-    },
-    {
-      status: "Pending",
-      date: "2025-07-22",
-      utr: "UTR34984576",
-      account: "Rahul Kumar - ICICI ****9876",
-      amount: 1500,
-    },
-    {
-      status: "Success",
-      date: "2025-07-21",
-      utr: "UTR45238765",
-      account: "Priya Sharma - Axis ****1122",
-      amount: 6200,
-    },
-    {
-      status: "Success",
-      date: "2025-07-20",
-      utr: "UTR99887766",
-      account: "Vikas Singh - Kotak ****3344",
-      amount: 4800,
-    },
-    {
-      status: "Failed",
-      date: "2025-07-19",
-      utr: "UTR56473829",
-      account: "Sneha Roy - Yes Bank ****5566",
-      amount: 1200,
-    },
-    {
-      status: "Pending",
-      date: "2025-07-18",
-      utr: "UTR83726194",
-      account: "Alok Mehta - BOI ****7788",
-      amount: 3000,
-    },
-    {
-      status: "Success",
-      date: "2025-07-17",
-      utr: "UTR26473829",
-      account: "Meena Verma - Union ****9900",
-      amount: 7000,
-    },
-    {
-      status: "Success",
-      date: "2025-07-16",
-      utr: "UTR92736455",
-      account: "Suresh Raina - PNB ****1111",
-      amount: 5400,
-    },
-    {
-      status: "Pending",
-      date: "2025-07-15",
-      utr: "UTR37482736",
-      account: "Geeta Das - UCO ****2222",
-      amount: 2500,
-    },
-  ];
+  const downloadExcel = async () => {
+  
+   
+    const res = await fetch(
+      `http://192.168.1.39:3000/v1/user/wallet-ledger?status=${tstatus}&download=excel`,
+      {
+        method: "GET",
+        headers: {
+          "Authorization": `Bearer ${token}`
+        }
+      }
+    );
+  
+    if (!res.ok) {
+      console.error("Failed to download file");
+      return;
+    }
+  
+    const blob = await res.blob();
+    const url = window.URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.setAttribute("download", "wallet_ledger.xlsx");
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+  };
+  
+
+
+
+
+ 
   return (
     <div className=" w-[100%] rounded-2xl lg:h-[650px] xl:h-[600px] 2xl:h-[790px] h-[600px] flex flex-col">
       <main className="w-fullh-[600px]  lg:h-[575px] xl:h-[480px] 2xl:h-[780px]  sm:h-[475px] flex flex-col overflow-y-scroll">
@@ -150,7 +126,7 @@ My Ledger</span>
       <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
       <i class="fa-solid fa-magnifying-glass"></i>
       </span>
-      <input
+      <input onChange={(e)=>{setStransaction(e.target.value)}}
         type="text"
         placeholder="Search transaction"
         className="pl-8 pr-2 outline-none text-sm text-gray-700 bg-transparent"
@@ -159,18 +135,18 @@ My Ledger</span>
 
 
     <div className="border border-gray-300 px-4 py-1 rounded-lg bg-white">
-      <select className="text-sm text-gray-700 bg-transparent outline-none">
-        <option value="All Transactions">All Transactions</option>
-        <option value="Success">Success</option>
-        <option value="Pending">Pending</option>
-        <option value="Failed" selected>Failed</option>
+      <select onChange={(e)=>{setTstatus(e.target.value)}} className="text-sm text-gray-700 bg-transparent outline-none">
+        <option selected value="All Transactions">All Transactions</option>
+        <option value="SUCCESS">Success</option>
+        <option value="PENDING">Pending</option>
+        <option value="FAILED" >Failed</option>
       </select>
     </div>
 
   
-    <button className="text-sm font-medium text-gray-700  hover:shadow-xl border-gray-300 border-1  px-4 py-1 rounded-lg transition">
+    <a onClick={(e)=>{downloadExcel()}} className="text-sm font-medium text-gray-700  hover:shadow-xl border-gray-300 border-1  px-4 py-1 rounded-lg transition">
       <span><i class="fa-solid fa-download text-gray-400"></i></span>Download
-    </button>
+    </a>
   </div>
 </div>
 
@@ -212,17 +188,19 @@ My Ledger</span>
   </thead>
 
   <tbody className="text-[13px] font-medium">
-    {transactions.map((txn, i) => (
+    {transaction.map((txn, i) => (
       <tr key={i} className="border-b border-gray-100 hover:bg-gray-50 transition">
        
         <td className="px-4 py-4 align-top">
           <div className="space-y-2">
             <p className="text-sm text-gray-700 font-medium">
-              REQUEST ID: <span className="font-semibold text-gray-900">{txn.utr}</span>
+              REQUEST ID: <span className="font-semibold text-gray-900">{txn.order_id
+}</span>
             </p>
             <div className="flex items-center space-x-2 text-xs font-semibold">
-              <span className="flex items-center justify-center w-6 h-6 bg-green-100 border border-green-300 text-green-700 rounded">
-                CR
+              <span className={`flex items-center justify-center w-6 h-6  border  ${txn.txn_type==="DEBIT"?"text-red-500 bg-red-200 border-red-400":"text-green-500 bg-green-200 border-green-300"}  rounded`}>
+                {txn.txn_type
+==="DEBIT"?"DR":"CR"}
               </span>
               <span className="text-gray-400">|</span>
               <span className="flex items-center justify-center w-[80px] h-6 bg-gray-100 border border-gray-300 text-gray-700 rounded">
@@ -233,29 +211,36 @@ My Ledger</span>
         </td>
 
        
-        <td className="px-4 py-4">{txn.date}</td>
+        <td className="px-4 py-4">{txn.date_time
+}</td>
 
         
-        <td className="px-4 py-4">{txn.utr}</td>
+        <td className="px-4 py-4"><div className="flex   justify-start flex-col">
+          <p>Txn Amount:{txn.txn_amount}</p>
+          <p>Txn Charges#{i+.00}</p>
+          </div></td>
 
        
-        <td className="px-4 py-4">{txn.account}</td>
+        <td className="px-4 py-4">
+          
+        ₹{txn.post_balance}
+        </td>
 
     
-        <td className="px-4 py-4">₹{txn.amount.toLocaleString()}</td>
+        <td className="px-4 py-4 uppercase">{txn.remark}</td>
 
        
         <td className="px-4 py-4">
           <span
             className={`text-white rounded-[4px] px-3 py-1 min-w-[80px] text-center inline-block font-bold text-[12px] ${
-              txn.status === "Success"
+              txn.txn_status === "SUCCESS"
                 ? "bg-green-500"
-                : txn.status === "Pending"
+                : txn.txn_status === "PENDING"
                 ? "bg-yellow-400 text-black"
                 : "bg-red-400"
             }`}
           >
-            {txn.status}
+            {txn.txn_status}
           </span>
         </td>
       </tr>
